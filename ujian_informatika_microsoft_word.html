@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ujian Informatika - Microsoft Word</title>
+  <style>
+    :root{--bg:#f7f9fc;--card:#fff;--accent:#0b6cf6;--muted:#6b7280}
+    body{font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; background:var(--bg); margin:0; padding:24px}
+    .container{max-width:1000px;margin:0 auto}
+    header{display:flex;align-items:center;gap:16px}
+    h1{margin:0;font-size:1.5rem}
+    .card{background:var(--card);padding:18px;border-radius:12px;box-shadow:0 6px 20px rgba(11,108,246,0.06);margin-top:16px}
+    label{display:block;margin-top:8px}
+    .grid{display:grid;grid-template-columns:1fr 320px;gap:18px}
+    .question{margin-bottom:14px;padding:12px;border-radius:8px;border:1px solid #eef2ff}
+    .q-title{font-weight:600}
+    .options{margin-top:8px}
+    .small{font-size:0.9rem;color:var(--muted)}
+    button{background:var(--accent);color:white;padding:10px 12px;border-radius:10px;border:0;cursor:pointer}
+    .muted-btn{background:#eee;color:#333}
+    .results{margin-top:12px;padding:12px;border-radius:8px;background:#f1f5f9}
+    textarea{width:100%;min-height:100px;padding:8px;border-radius:8px;border:1px solid #e5e7eb}
+    .submission-list{max-height:220px;overflow:auto;margin-top:8px}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:8px;border-bottom:1px solid #eef2ff;text-align:left}
+    .linklike{background:none;border:0;color:var(--accent);cursor:pointer}
+    .notice{background:#fffbeb;padding:10px;border-radius:8px;border:1px solid #fde68a}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Ujian Informatika - Materi: Microsoft Word</h1>
+      <div style="margin-left:auto" class="small">File: single-page HTML | Simpan: LocalStorage / Unduh CSV</div>
+    </header>
+
+    <div class="card grid">
+      <main>
+        <div class="card">
+          <div class="small">Isi nama dan kelas sebelum memulai.</div>
+          <label>Nama siswa <input id="studentName" type="text" placeholder="Nama lengkap" style="width:100%;padding:8px;margin-top:6px;border-radius:6px;border:1px solid #e5e7eb"/></label>
+          <label>Kelas <input id="studentClass" type="text" placeholder="X IPA 1" style="width:100%;padding:8px;margin-top:6px;border-radius:6px;border:1px solid #e5e7eb"/></label>
+          <div style="margin-top:10px;display:flex;gap:8px">
+            <button id="startBtn">Mulai Ujian</button>
+            <button id="loadSample" class="muted-btn">Isi Contoh</button>
+            <button id="clearStorage" class="muted-btn">Hapus Semua Simpanan</button>
+          </div>
+        </div>
+
+        <form id="examForm" class="card" style="display:none">
+          <h3>Petunjuk</h3>
+          <ul>
+            <li>Jawab semua soal pilihan ganda (20 soal) dan 5 soal essay.</li>
+            <li>Skor pilihan ganda dihitung otomatis. Soal essay disimpan untuk dinilai guru.</li>
+          </ul>
+
+          <div id="mcqArea">
+            <!-- MCQ akan di-render di sini oleh JavaScript -->
+          </div>
+
+          <h3>Soal Essay (Jawaban singkat / uraian)</h3>
+          <div id="essayArea">
+            <!-- Essay rendered by JS -->
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button type="button" id="submitBtn">Kirim & Hitung</button>
+            <button type="button" id="saveDraft" class="muted-btn">Simpan Draft</button>
+            <button type="button" id="resetBtn" class="muted-btn">Reset Jawaban</button>
+          </div>
+
+          <div id="resultBox" class="results" style="display:none"></div>
+        </form>
+      </main>
+
+      <aside>
+        <div class="card">
+          <h4>Data Tersimpan</h4>
+          <div class="small">Semua pengiriman tersimpan di penyimpanan browser (localStorage). Guru dapat melihat, menilai essay, dan mengunduh hasil.</div>
+          <div style="margin-top:8px">
+            <button id="viewSubmissions" class="muted-btn">Lihat Pengiriman</button>
+            <button id="downloadCsv">Unduh CSV</button>
+          </div>
+          <div id="submissionsList" class="submission-list"></div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>Petunjuk Guru</h4>
+          <ol>
+            <li>Buka <strong>View Pengiriman</strong> untuk melihat semua siswa.</li>
+            <li>Klik <em>Grade</em> pada baris siswa untuk memberi skor untuk essay.</li>
+            <li>Setelah memberi skor essay, klik <em>Update</em> untuk menyimpan total akhir.</li>
+          </ol>
+        </div>
+
+        <div class="card notice" style="margin-top:12px">
+          <strong>Catatan:</strong>
+          <div class="small">Data tersimpan di perangkat (browser). Jika ingin mengumpulkan secara terpusat, unggah CSV ke platform sekolah atau kirim lewat email.</div>
+        </div>
+      </aside>
+    </div>
+
+    <footer style="text-align:center;margin-top:18px;color:var(--muted)">Template oleh ChatGPT — Ubah/Perpanjang sesuai kebutuhan.</footer>
+  </div>
+
+  <script>
+  // ======= Data soal (20 PG + 5 essay) =======
+  const mcq = [
+    {q: 'Apa fungsi utama Microsoft Word?', opts:['Mengolah angka','Pengolahan kata (penyunting teks)','Membuat presentasi','Mengelola basis data'], a:1},
+    {q: 'Format file default Word modern adalah?', opts:['.doc','.docx','.txt','.rtf'], a:1},
+    {q: 'Shortcut untuk menyalin teks adalah?', opts:['Ctrl+V','Ctrl+C','Ctrl+X','Ctrl+S'], a:1},
+    {q: 'Fitur untuk menata layout halaman disebut?', opts:['Ribbon','Page Layout / Layout','Styles','References'], a:1},
+    {q: 'Untuk membuat daftar isi otomatis digunakan fitur?', opts:['Header & Footer','Track Changes','Table of Contents','Mail Merge'], a:2},
+    {q: 'Fitur Review > Track Changes berguna untuk?', opts:['Membuat grafik','Melacak perubahan dokumen','Membuat tabel','Menerjemahkan teks'], a:1},
+    {q: 'Untuk menyisipkan gambar ke dokumen gunakan menu?', opts:['Insert','View','References','Mailings'], a:0},
+    {q: 'Fungsi "Find and Replace" di Word berguna untuk?', opts:['Mencari dan mengganti teks','Mengubah ukuran halaman','Menyisipkan gambar','Membuat daftar'], a:0},
+    {q: 'Mengatur spasi baris disebut?', opts:['Line Spacing','Paragraph Break','Indent','Columns'], a:0},
+    {q: 'Fitur yang digunakan untuk membuat surat massal adalah?', opts:['Mail Merge','Macros','Comments','Track Changes'], a:0},
+    {q: 'Shortcut untuk menyimpan dokumen adalah?', opts:['Ctrl+P','Ctrl+S','Ctrl+N','Ctrl+O'], a:1},
+    {q: 'Bagian atas halaman yang bisa diberi nomor halaman dan catatan disebut?', opts:['Header & Footer','Footer Only','Page Style','Section'], a:0},
+    {q: 'Style di Word berguna untuk?', opts:['Membuat macro','Mengatur format konsisten untuk heading dan teks','Menambah gambar','Menyisipkan tabel'], a:1},
+    {q: 'Fitur untuk membuat referensi dan bibliografi ada di tab?', opts:['Insert','Layout','References','Review'], a:2},
+    {q: 'Apa fungsi "Ctrl+Z"?', opts:['Redo','Undo (membatalkan aksi terakhir)','Simpan','Cetak'], a:1},
+    {q: 'Untuk memisah dokumen menjadi beberapa bagian terpisah (mis. header berbeda) gunakan?', opts:['Section Breaks','Page Breaks','Column Breaks','Line Breaks'], a:0},
+    {q: 'Tabel pada Word dibuat lewat menu?', opts:['References','Insert > Table','Review','View'], a:1},
+    {q: 'Format .rtf biasanya digunakan untuk?', opts:['File presentasi','Format teks yang kompatibel antar program','Gambar vektor','File spreadsheet'], a:1},
+    {q: 'Macro di Word berguna untuk?', opts:['Menjalankan tugas otomatis berulang','Membuat grafik','Mengedit gambar','Mengubah bahasa dokumen'], a:0},
+    {q: 'Saat membuat surat resmi, margin dan spasi penting untuk?', opts:['Estetika dan keseragaman format','Menambah jumlah halaman','Mempercepat loading','Menghindari virus'], a:0}
+  ];
+
+  const essay = [
+    'Jelaskan langkah membuat daftar isi otomatis di Microsoft Word.',
+    'Jelaskan perbedaan Page Break dan Section Break serta contoh penggunaannya.',
+    'Bagaimana cara menambahkan dan mengelola heading agar memudahkan navigasi dokumen?',
+    'Jelaskan langkah membuat surat massal (mail merge) singkat dari data Excel.',
+    'Sebutkan 5 fitur di tab Insert dan fungsinya masing-masing.'
+  ];
+
+  // ======= Render soal =======
+  const mcqArea = document.getElementById('mcqArea');
+  const essayArea = document.getElementById('essayArea');
+  function renderQuestions(){
+    mcqArea.innerHTML='';
+    mcq.forEach((item,i)=>{
+      const div = document.createElement('div'); div.className='question';
+      div.innerHTML = `
+        <div class="q-title">${i+1}. ${item.q}</div>
+        <div class="options">
+          ${item.opts.map((o,idx)=>`<label><input type="radio" name="q${i}" value="${idx}"/> ${String.fromCharCode(65+idx)}. ${o}</label>`).join('<br/>')}
+        </div>
+      `;
+      mcqArea.appendChild(div);
+    });
+    essayArea.innerHTML='';
+    essay.forEach((prompt,i)=>{
+      const d = document.createElement('div'); d.style.marginBottom='12px';
+      d.innerHTML = `<label>${i+1}. ${prompt}<textarea name="e${i}"></textarea></label>`;
+      essayArea.appendChild(d);
+    });
+  }
+
+  // ======= Storage & Submission handling =======
+  const STORAGE_KEY = 'ujian_word_submissions_v1';
+
+  function loadSubmissions(){
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  }
+  function saveSubmissions(list){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  }
+
+  function collectAnswers(){
+    const name = document.getElementById('studentName').value.trim();
+    const kelas = document.getElementById('studentClass').value.trim();
+    const answers = {};
+    mcq.forEach((_,i)=>{
+      const el = document.querySelector(`input[name=q${i}]:checked`);
+      answers['q'+i] = el ? parseInt(el.value) : null;
+    });
+    const essays = [];
+    essay.forEach((_,i)=> essays.push(document.querySelector(`textarea[name=e${i}]`).value.trim()));
+
+    return {name, kelas, answers, essays};
+  }
+
+  function gradeMCQ(answers){
+    let correct=0, total=mcq.length;
+    for(let i=0;i<mcq.length;i++){
+      const v = answers['q'+i];
+      if(v!==null && v===mcq[i].a) correct++;
+    }
+    return {correct, total, score: Math.round((correct/total)*100)};
+  }
+
+  // ======= UI actions =======
+  document.getElementById('startBtn').addEventListener('click', ()=>{
+    const name = document.getElementById('studentName').value.trim();
+    if(!name){ alert('Masukkan nama siswa terlebih dahulu.'); return; }
+    document.getElementById('examForm').style.display='block';
+    renderQuestions();
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+
+  document.getElementById('loadSample').addEventListener('click', ()=>{
+    document.getElementById('studentName').value='Siswa Contoh';
+    document.getElementById('studentClass').value='X IPA 1';
+  });
+
+  document.getElementById('clearStorage').addEventListener('click', ()=>{
+    if(confirm('Hapus semua data tersimpan di browser?')){ localStorage.removeItem(STORAGE_KEY); alert('Selesai.'); document.getElementById('submissionsList').innerHTML=''; }
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', ()=>{ if(confirm('Reset semua jawaban?')){ renderQuestions(); } });
+
+  document.getElementById('saveDraft').addEventListener('click', ()=>{
+    const data = collectAnswers();
+    const subs = loadSubmissions();
+    const entry = {id: Date.now(), name: data.name, kelas: data.kelas, answers: data.answers, essays: data.essays, mcqGrade:null, mcqResult:null, essayScores:[], totalScore:null, timestamp: new Date().toISOString(), draft:true };
+    subs.push(entry); saveSubmissions(subs); alert('Draft tersimpan. (Masuk ke data tersimpan)');
+  });
+
+  document.getElementById('submitBtn').addEventListener('click', ()=>{
+    const data = collectAnswers();
+    if(!data.name){ alert('Nama kosong.'); return; }
+    // grade MCQ
+    const res = gradeMCQ(data.answers);
+    const subs = loadSubmissions();
+    const entry = {id: Date.now(), name: data.name, kelas: data.kelas, answers: data.answers, essays: data.essays, mcqGrade:res, essayScores:Array(essay.length).fill(null), totalScore:res.score, timestamp: new Date().toISOString(), draft:false };
+    subs.push(entry); saveSubmissions(subs);
+    showResult(entry);
+    alert('Jawaban terkirim dan tersimpan. Skor pilihan ganda dihitung otomatis.');
+  });
+
+  function showResult(entry){
+    const box = document.getElementById('resultBox'); box.style.display='block';
+    box.innerHTML = `<strong>Nama:</strong> ${entry.name}<br/><strong>Kelas:</strong> ${entry.kelas}<br/><strong>Skor PG:</strong> ${entry.mcqGrade.correct}/${entry.mcqGrade.total} (${entry.mcqGrade.score}%)<br/><div class='small' style='margin-top:8px'>Catatan: skor akhir akan diperbarui jika guru memberi nilai pada soal essay.</div>`;
+  }
+
+  // ======= View & grade submissions (Guru) =======
+  document.getElementById('viewSubmissions').addEventListener('click', ()=>{
+    const subs = loadSubmissions();
+    const list = document.getElementById('submissionsList');
+    if(subs.length===0){ list.innerHTML='<div class="small">Belum ada pengiriman.</div>'; return; }
+    let html = '<table><tr><th>Nama</th><th>Kelas</th><th>Waktu</th><th>PG</th><th>Essay (skor)</th><th>Aksi</th></tr>';
+    subs.slice().reverse().forEach(s=>{
+      const pg = s.mcqGrade ? `${s.mcqGrade.correct}/${s.mcqGrade.total} (${s.mcqGrade.score}%)` : 'Belum';
+      const essays = s.essayScores && s.essayScores.length ? s.essayScores.map(x=>x===null?'-':x).join(',') : '-';
+      html += `<tr><td>${s.name}</td><td>${s.kelas}</td><td>${new Date(s.timestamp).toLocaleString()}</td><td>${pg}</td><td>${essays}</td><td><button class='linklike' data-id='${s.id}'>Grade</button></td></tr>`;
+    });
+    html += '</table>';
+    list.innerHTML = html;
+    // attach grade listeners
+    list.querySelectorAll('button.linklike').forEach(btn=> btn.addEventListener('click', ()=> openGrader(btn.dataset.id)));
+  });
+
+  function openGrader(id){
+    const subs = loadSubmissions();
+    const s = subs.find(x=>x.id==id);
+    if(!s) return alert('Data tidak ditemukan');
+    // build grader UI
+    let win = window.open('', '_blank', 'width=800,height=700');
+    const doc = win.document;
+    doc.write('<!doctype html><html><head><meta charset="utf-8"><title>Grader</title><style>body{font-family:sans-serif;padding:12px}label{display:block;margin:8px 0}textarea{width:100%;min-height:80px}</style></head><body>');
+    doc.write(`<h2>Nilai Essay & Update Total - ${s.name}</h2>`);
+    doc.write(`<p><strong>PG:</strong> ${s.mcqGrade ? s.mcqGrade.correct+'/'+s.mcqGrade.total+' ('+s.mcqGrade.score+'%)' : 'Belum'}</p>`);
+    s.essays.forEach((t,i)=>{
+      doc.write(`<div><label>Essay ${i+1}:<div style='background:#f3f4f6;padding:8px;border-radius:6px;margin-top:6px'>${escapeHtml(t).replace(/\n/g,'<br/>')}</div></label>`);
+      const existing = (s.essayScores && s.essayScores[i]!==null) ? s.essayScores[i] : '';
+      doc.write(`<label>Skor (0-100): <input id='score${i}' type='number' min='0' max='100' value='${existing}'/></label></div>`);
+    });
+    doc.write(`<div style='margin-top:12px'><button id='saveBtn'>Simpan & Update Total</button></div>`);
+    doc.write(`<script>function sendUpdate(){ const scores = []; const n=${s.essays.length}; for(let i=0;i<n;i++){ scores.push(document.getElementById('score'+i).value ? parseFloat(document.getElementById('score'+i).value) : null);} window.opener.postMessage({action:'gradeUpdate', id:${s.id}, essayScores:scores}, '*'); alert('Perubahan dikirim ke jendela utama. Tutup jendela ini.'); }
+document.getElementById('saveBtn').addEventListener('click', sendUpdate);</script>`);
+    doc.write('</body></html>');
+    doc.close();
+  }
+
+  window.addEventListener('message', (ev)=>{
+    if(!ev.data || ev.data.action!=='gradeUpdate') return;
+    const subs = loadSubmissions();
+    const s = subs.find(x=>x.id==ev.data.id);
+    if(!s) return;
+    s.essayScores = ev.data.essayScores;
+    // compute average essay score (if any)
+    const valid = s.essayScores.filter(x=>x!==null && !isNaN(x));
+    const essayAvg = valid.length ? (valid.reduce((a,b)=>a+b,0)/valid.length) : 0;
+    // final score: combine PG (weight 70%) + essay avg (weight 30%) — you can change weight here
+    const final = Math.round((s.mcqGrade.score * 0.7) + (essayAvg * 0.3));
+    s.totalScore = final;
+    saveSubmissions(subs);
+    alert('Nilai essay tersimpan. Total akhir diperbarui: ' + final + '%');
+    document.getElementById('submissionsList').innerHTML='';
+  });
+
+  // ======= CSV Download =======
+  document.getElementById('downloadCsv').addEventListener('click', ()=>{
+    const subs = loadSubmissions();
+    if(subs.length===0){ alert('Belum ada data.'); return; }
+    const rows = [];
+    const header = ['id','timestamp','name','class','mcq_correct','mcq_total','mcq_percent','essay_scores','total_percent','draft'];
+    rows.push(header.join(','));
+    subs.forEach(s=>{
+      const mcqCorrect = s.mcqGrade ? s.mcqGrade.correct : '';
+      const mcqTotal = s.mcqGrade ? s.mcqGrade.total : '';
+      const mcqPercent = s.mcqGrade ? s.mcqGrade.score : '';
+      const essayScores = s.essayScores ? '"'+(s.essayScores.join('|'))+'"' : '';
+      const total = s.totalScore!==null? s.totalScore : '';
+      rows.push([s.id, s.timestamp, '"'+s.name+'"', '"'+s.kelas+'"', mcqCorrect, mcqTotal, mcqPercent, essayScores, total, s.draft?1:0].join(','));
+    });
+    const csv = rows.join('\n');
+    const blob = new Blob([csv], {type:'text/csv'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'submissions_word_'+(new Date().toISOString().slice(0,10))+'.csv'; a.click(); URL.revokeObjectURL(url);
+  });
+
+  // ======= Helpers =======
+  function escapeHtml(str){ return (str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  // initialize
+  renderQuestions();
+  // show any existing submissions count
+  const existing = loadSubmissions(); if(existing.length) document.getElementById('submissionsList').innerHTML = `<div class='small'>Terdapat ${existing.length} pengiriman. Klik 'Lihat Pengiriman'.</div>`;
+  </script>
+</body>
+</html>
